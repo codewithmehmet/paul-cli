@@ -1,0 +1,32 @@
+[
+  {
+    "id": "1756558406103",
+    "name": "ignoration",
+    "selectedFiles": [
+      "/home/mcinar/Projects/paul-cli/.gitignore"
+    ],
+    "options": {},
+    "createdAt": "2025-08-30T12:53:26.103Z"
+  },
+  {
+    "id": "1756558701062",
+    "name": "test",
+    "selectedFiles": [
+      ".gitattributes",
+      ".gitignore"
+    ],
+    "options": {},
+    "createdAt": "2025-08-30T12:58:21.062Z"
+  },
+  {
+    "id": "1756558715050",
+    "name": "test2",
+    "selectedFiles": [
+      ".gitattributes",
+      ".gitignore",
+      ".editorconfig"
+    ],
+    "options": {},
+    "createdAt": "2025-08-30T12:58:35.050Z"
+  }
+]

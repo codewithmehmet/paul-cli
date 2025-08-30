@@ -9,6 +9,7 @@ export default function FileSelector({
 	onSelectionChange,
 	onBack,
 	onExport,
+	onOpenPresets,
 }) {
 	const [expandedDirs, setExpandedDirs] = useState(new Set());
 	const [pointer, setPointer] = useState(0);
@@ -153,6 +154,8 @@ export default function FileSelector({
 			clearSelection();
 		} else if (input === 'o' && selectedFiles.size > 0) {
 			onExport();
+		} else if (input === 'p') {
+			onOpenPresets?.();
 		}
 	});
 
@@ -233,7 +236,8 @@ export default function FileSelector({
 			<Text color="gray">{'─'.repeat(50)}</Text>
 			<Text color="gray">↑↓ Navigate | ⏎/→ Expand | ← Collapse | ␣ Select</Text>
 			<Text color="gray">
-				a Select all | c Clear | {selectedFiles.size > 0 ? 'o Output | ' : ''}
+				a Select all | c Clear | t Toggle tree | p Presets |{' '}
+				{selectedFiles.size > 0 ? 'o Output | ' : ''}
 				ESC Back
 			</Text>
 

@@ -7,13 +7,14 @@ import {generateOutput, generateOutputFilename} from '../utils/output.js';
 import {copyToClipboard} from '../utils/clipboard.js';
 import {formatSize} from '../utils/output.js';
 import FileSelector from './FileSelector.js';
+import PresetManager from './PresetManager.js';
 import fs from 'fs/promises';
 
 export default function LsInteractive({onBack}) {
 	const [items, setItems] = useState([]);
 	const [selectedFiles, setSelectedFiles] = useState(new Set());
 	const [isLoading, setIsLoading] = useState(true);
-	const [mode, setMode] = useState('select'); // 'select' or 'output'
+	const [mode, setMode] = useState('select'); // 'select', 'output', 'preset'
 	const [message, setMessage] = useState('');
 	const [exportOption, setExportOption] = useState(0); // 0: clipboard, 1: file, 2: toggle tree
 	const [includeFullTree, setIncludeFullTree] = useState(true);
@@ -38,6 +39,11 @@ export default function LsInteractive({onBack}) {
 
 	const handleSelectionChange = useCallback(newSelection => {
 		setSelectedFiles(newSelection);
+	}, []);
+
+	const handleApplyPreset = useCallback(newSelection => {
+		setSelectedFiles(newSelection);
+		setMode('select');
 	}, []);
 
 	const handleExport = async type => {
@@ -126,6 +132,16 @@ export default function LsInteractive({onBack}) {
 		);
 	}
 
+	if (mode === 'preset') {
+		return (
+			<PresetManager
+				selectedFiles={selectedFiles}
+				onApply={handleApplyPreset}
+				onBack={() => setMode('select')}
+			/>
+		);
+	}
+
 	if (mode === 'output' && isTypingFileName) {
 		return (
 			<Box flexDirection="column">
@@ -189,6 +205,7 @@ export default function LsInteractive({onBack}) {
 			onSelectionChange={handleSelectionChange}
 			onBack={onBack}
 			onExport={() => setMode('output')}
+			onOpenPresets={() => setMode('preset')}
 		/>
 	);
 }
