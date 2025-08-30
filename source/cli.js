@@ -3,22 +3,32 @@ import React from 'react';
 import {render} from 'ink';
 import meow from 'meow';
 import App from './app.js';
+import {executeLsDirect} from './commands/ls.js';
+import {executeDiffDirect} from './commands/diff.js';
 
 const cli = meow(
 	`
 		Usage
-		  $ paul-cli
-
-		Options
-			--name  Your name
+		  $ paul          Interactive mode
+		  $ paul ls       Direct scan with copy & content
+		  $ paul diff     Direct git diff with copy
 
 		Examples
-		  $ paul-cli --name=Jane
-		  Hello, Jane
+		  $ paul
+		  $ paul ls
+		  $ paul diff
 	`,
 	{
 		importMeta: import.meta,
 	},
 );
 
-render(<App name={cli.flags.name} />);
+const command = cli.input[0];
+
+if (command === 'ls') {
+	executeLsDirect();
+} else if (command === 'diff') {
+	executeDiffDirect();
+} else {
+	render(<App />);
+}
