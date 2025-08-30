@@ -29,6 +29,20 @@ export async function executeLsDirect(flags = {}) {
 		};
 		collectFiles(items);
 
+		// Calculate total lines
+		let totalLines = 0;
+		const countLines = items => {
+			for (const item of items) {
+				if (item.type === 'file' && item.lines) {
+					totalLines += item.lines;
+				}
+				if (item.children) {
+					countLines(item.children);
+				}
+			}
+		};
+		countLines(items);
+
 		// Generate output
 		const output = await generateOutput({
 			selectedFiles,
@@ -45,7 +59,9 @@ export async function executeLsDirect(flags = {}) {
 			// If -o without value, generate filename
 			const filename = flags.output || generateOutputFilename();
 			await fs.writeFile(filename, output, 'utf8');
-			console.log(`✅ Saved to ${filename} (${selectedFiles.length} files)`);
+			console.log(
+				`✅ Saved to ${filename} (${selectedFiles.length} files, ${totalLines} lines)`,
+			);
 			saved = true;
 		}
 
@@ -53,7 +69,9 @@ export async function executeLsDirect(flags = {}) {
 		if (flags.copy !== false && !saved) {
 			const success = await copyToClipboard(output);
 			if (success) {
-				console.log(`✅ Copied to clipboard (${selectedFiles.length} files)`);
+				console.log(
+					`✅ Copied to clipboard (${selectedFiles.length} files, ${totalLines} lines)`,
+				);
 			} else {
 				console.log('❌ Failed to copy to clipboard');
 				console.log('\nOutput:\n');
