@@ -13,7 +13,8 @@ export default function LsInteractive({onBack}) {
 	const [isLoading, setIsLoading] = useState(true);
 	const [mode, setMode] = useState('select'); // 'select' or 'output'
 	const [message, setMessage] = useState('');
-	const [exportOption, setExportOption] = useState(0); // 0: clipboard, 1: file
+	const [exportOption, setExportOption] = useState(0); // 0: clipboard, 1: file, 2: toggle tree
+	const [includeFullTree, setIncludeFullTree] = useState(true);
 
 	// Load files on mount
 	useEffect(() => {
@@ -38,14 +39,26 @@ export default function LsInteractive({onBack}) {
 	const handleExport = async type => {
 		setMessage('Generating output...');
 
-		// Get all selected file paths
-		const selectedPaths = Array.from(selectedFiles);
+		// Get only file paths (not directories)
+		const selectedPaths = [];
+		const collectFilePaths = items => {
+			for (const item of items) {
+				if (item.type === 'file' && selectedFiles.has(item.path)) {
+					selectedPaths.push(item.path);
+				}
+				if (item.children) {
+					collectFilePaths(item.children);
+				}
+			}
+		};
+		collectFilePaths(items);
 
-		// Generate output
+		// Generate output with all items for tree
 		const output = await generateOutput({
 			selectedFiles: selectedPaths,
 			includeContent: true,
-			includeTree: true,
+			includeTree: includeFullTree,
+			allFiles: includeFullTree ? items : null,
 		});
 
 		if (type === 'clipboard') {
@@ -70,9 +83,13 @@ export default function LsInteractive({onBack}) {
 			} else if (key.upArrow) {
 				setExportOption(Math.max(0, exportOption - 1));
 			} else if (key.downArrow) {
-				setExportOption(Math.min(1, exportOption + 1));
+				setExportOption(Math.min(2, exportOption + 1));
 			} else if (key.return) {
-				handleExport(exportOption === 0 ? 'clipboard' : 'file');
+				if (exportOption === 2) {
+					setIncludeFullTree(!includeFullTree);
+				} else {
+					handleExport(exportOption === 0 ? 'clipboard' : 'file');
+				}
 			}
 		}
 	});
@@ -89,6 +106,10 @@ export default function LsInteractive({onBack}) {
 		const options = [
 			{label: '📋 Copy to clipboard', value: 'clipboard'},
 			{label: '📄 Save to file', value: 'file'},
+			{
+				label: includeFullTree ? '🌳 Full tree: ON' : '🌳 Full tree: OFF',
+				value: 'toggle-tree',
+			},
 		];
 
 		return (
@@ -97,7 +118,7 @@ export default function LsInteractive({onBack}) {
 					📤 Export Options
 				</Text>
 				<Text> </Text>
-				<Text>Selected: {selectedFiles.size} files</Text>
+				<Text>Selected: {selectedFiles.size} items</Text>
 				<Text> </Text>
 
 				{options.map((option, index) => (
@@ -111,7 +132,7 @@ export default function LsInteractive({onBack}) {
 				))}
 
 				<Text> </Text>
-				<Text color="gray">↑↓ Navigate | ⏎ Select | ESC Back</Text>
+				<Text color="gray">↑↓ Navigate | ⏎ Select/Toggle | ESC Back</Text>
 				<Text> </Text>
 				{message && <Text color="yellow">{message}</Text>}
 			</Box>

@@ -26,6 +26,7 @@ export async function generateOutput(options) {
 		selectedFiles = [],
 		includeContent = true,
 		includeTree = true,
+		allFiles = null,
 		rootPath = process.cwd(),
 	} = options;
 
@@ -38,18 +39,46 @@ export async function generateOutput(options) {
 
 	// Project structure
 	if (includeTree) {
-		output.push('## Project Structure');
+		// Si on a allFiles, faire un arbre avec marqueurs
+		if (allFiles && allFiles.length > 0) {
+			output.push('## Complete Project Structure');
+			output.push('*[✓] = included, [✗] = excluded*');
+			output.push('');
+
+			const selectedSet = new Set(selectedFiles);
+			const tree = generateTreeWithMarkers(allFiles, selectedSet);
+			output.push('```');
+			output.push(...tree);
+			output.push('```');
+			output.push('');
+		} else {
+			// Sinon, arbre standard
+			output.push('## Project Structure');
+			output.push('');
+
+			const scanner = new Scanner({
+				path: rootPath,
+				includeContent: false,
+			});
+
+			const items = await scanner.scan();
+			const tree = generateTree(items);
+			output.push('```');
+			output.push(...tree);
+			output.push('```');
+			output.push('');
+		}
+	}
+
+	// Selected files list
+	if (selectedFiles.length > 0) {
+		output.push('## Selected Files');
 		output.push('');
-
-		const scanner = new Scanner({
-			path: rootPath,
-			includeContent: false,
-		});
-
-		const items = await scanner.scan();
-		const tree = generateTree(items);
 		output.push('```');
-		output.push(...tree);
+		for (const filePath of selectedFiles) {
+			const relativePath = path.relative(rootPath, filePath);
+			output.push(`- ${relativePath}`);
+		}
 		output.push('```');
 		output.push('');
 	}
@@ -92,6 +121,43 @@ export function generateTree(items, prefix = '') {
 
 		if (item.children) {
 			const childTree = generateTree(item.children, prefix + extension);
+			tree.push(...childTree);
+		}
+	});
+
+	return tree;
+}
+
+export function generateTreeWithMarkers(items, selectedSet, prefix = '') {
+	const tree = [];
+
+	// Helper pour vérifier si un item ou ses enfants sont sélectionnés
+	const isSelectedOrHasSelectedChildren = item => {
+		if (selectedSet.has(item.path)) return true;
+		if (item.children) {
+			return item.children.some(child =>
+				isSelectedOrHasSelectedChildren(child),
+			);
+		}
+		return false;
+	};
+
+	items.forEach((item, index) => {
+		const isLast = index === items.length - 1;
+		const connector = isLast ? '└── ' : '├── ';
+		const extension = isLast ? '    ' : '│   ';
+
+		const icon = item.type === 'directory' ? '📁' : '📄';
+		const marker = isSelectedOrHasSelectedChildren(item) ? ' [✓]' : ' [✗]';
+
+		tree.push(`${prefix}${connector}${icon} ${item.name}${marker}`);
+
+		if (item.children) {
+			const childTree = generateTreeWithMarkers(
+				item.children,
+				selectedSet,
+				prefix + extension,
+			);
 			tree.push(...childTree);
 		}
 	});
