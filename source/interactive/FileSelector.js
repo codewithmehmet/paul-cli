@@ -171,13 +171,15 @@ export default function FileSelector({
 	return (
 		<Box flexDirection="column">
 			{/* Header */}
-			<Box flexDirection="row" justifyContent="space-between">
+			<Box flexDirection="row">
 				<Text color="green" bold>
 					📂 File Scanner
 				</Text>
-				<Text>
-					{stats.files} files | {stats.lines} lines | {formatSize(stats.size)}
-				</Text>
+				<Box marginLeft={2}>
+					<Text color="gray">
+						{stats.files} files | {formatSize(stats.size)} | {stats.lines} lines
+					</Text>
+				</Box>
 			</Box>
 
 			<Text> </Text>
@@ -214,13 +216,10 @@ export default function FileSelector({
 								{item.size && (
 									<>
 										{' '}
-										({formatSize(item.size)})
-										{lines > 0 && (
-											<Text color="gray">
-												{' '}
-												- {lines} line{lines !== 1 ? 's' : ''}
-											</Text>
-										)}
+										<Text color="gray">
+											({formatSize(item.size)})
+											{lines > 0 && ` - ${lines} line${lines !== 1 ? 's' : ''}`}
+										</Text>
 									</>
 								)}
 							</Text>
