@@ -15,7 +15,7 @@ export async function executeLsDirect() {
 
 		const items = await scanner.scan();
 
-		// Get all file paths
+		// Get all file paths (not directories)
 		const selectedFiles = [];
 		const collectFiles = items => {
 			for (const item of items) {
@@ -29,11 +29,12 @@ export async function executeLsDirect() {
 		};
 		collectFiles(items);
 
-		// Generate output
+		// Generate output with full tree by default
 		const output = await generateOutput({
 			selectedFiles,
 			includeContent: true,
 			includeTree: true,
+			allFiles: items, // Passer les items pour l'arbre avec marqueurs
 		});
 
 		// Copy to clipboard
