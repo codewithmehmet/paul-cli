@@ -1,7 +1,12 @@
 import fs from 'fs';
 import path from 'path';
 import {createIgnoreFilter, shouldIgnorePath} from './ignore.js';
-import {getFileContent, getFileExtension} from '../utils/file.js';
+import {
+	getFileContent,
+	getFileExtension,
+	shouldIgnoreFile,
+} from '../utils/file.js';
+import {BINARY_EXTENSIONS} from './patterns.js';
 
 export class Scanner {
 	constructor(options) {
@@ -43,7 +48,7 @@ export class Scanner {
 					dirPath,
 				)
 			) {
-				console.log(`Ignoring directory: ${dirRelativePath}`);
+				// console.log(`Ignoring directory: ${dirRelativePath}`);
 				return items;
 			}
 
@@ -53,6 +58,12 @@ export class Scanner {
 				const fullPath = path.join(dirPath, file);
 				const relativePath = path.relative(this.context.rootPath, fullPath);
 
+				// Vérifier d'abord avec shouldIgnoreFile (IGNORED_PATTERNS)
+				if (shouldIgnoreFile(file)) {
+					continue;
+				}
+
+				// Puis vérifier avec shouldIgnorePath (.gitignore/.scanignore)
 				if (
 					this.context.ignoreFilter &&
 					shouldIgnorePath(
@@ -61,7 +72,7 @@ export class Scanner {
 						fullPath,
 					)
 				) {
-					console.log(`Ignoring: ${relativePath}`);
+					// console.log(`Ignoring: ${relativePath}`);
 					continue;
 				}
 
@@ -104,6 +115,17 @@ export class Scanner {
 			size: stats.size,
 			level,
 		};
+
+		// Compter les lignes pour les fichiers texte
+		const ext = path.extname(filePath).toLowerCase();
+		if (!BINARY_EXTENSIONS.includes(ext)) {
+			try {
+				const content = fs.readFileSync(filePath, 'utf8');
+				info.lines = content.split('\n').length;
+			} catch {
+				// Fichier non lisible
+			}
+		}
 
 		if (this.options.includeContent) {
 			info.extension = getFileExtension(filePath);
