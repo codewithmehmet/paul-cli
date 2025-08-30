@@ -19,7 +19,18 @@ export async function executeDiffDirect() {
 			process.exit(0);
 		}
 
-		// Build output
+		// Filtrer selon les flags
+		let filteredChanges = changes;
+		if (flags.staged) {
+			filteredChanges = changes.filter(
+				c => c.type === 'staged' || c.type === 'both',
+			);
+		} else if (flags.unstaged) {
+			filteredChanges = changes.filter(
+				c => c.type === 'unstaged' || c.type === 'both',
+			);
+		}
+
 		const output = [];
 		output.push('# Git Changes');
 		output.push('');
@@ -28,10 +39,10 @@ export async function executeDiffDirect() {
 		output.push('');
 
 		// Group changes
-		const staged = changes.filter(
+		const staged = filteredChanges.filter(
 			c => c.type === 'staged' || c.type === 'both',
 		);
-		const unstaged = changes.filter(
+		const unstaged = filteredChanges.filter(
 			c => c.type === 'unstaged' || c.type === 'both',
 		);
 

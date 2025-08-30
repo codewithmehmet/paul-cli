@@ -1,11 +1,13 @@
 import React, {useState, useEffect, useCallback} from 'react';
 import {Box, Text} from 'ink';
 import {useInput} from 'ink';
+import TextInput from 'ink-text-input';
 import {Scanner} from '../core/scanner.js';
-import {generateOutput} from '../utils/output.js';
+import {generateOutput, generateOutputFilename} from '../utils/output.js';
 import {copyToClipboard} from '../utils/clipboard.js';
 import {formatSize} from '../utils/output.js';
 import FileSelector from './FileSelector.js';
+import fs from 'fs/promises';
 
 export default function LsInteractive({onBack}) {
 	const [items, setItems] = useState([]);
@@ -15,6 +17,8 @@ export default function LsInteractive({onBack}) {
 	const [message, setMessage] = useState('');
 	const [exportOption, setExportOption] = useState(0); // 0: clipboard, 1: file, 2: toggle tree
 	const [includeFullTree, setIncludeFullTree] = useState(true);
+	const [fileNameInput, setFileNameInput] = useState('');
+	const [isTypingFileName, setIsTypingFileName] = useState(false);
 
 	// Load files on mount
 	useEffect(() => {
@@ -37,6 +41,13 @@ export default function LsInteractive({onBack}) {
 	}, []);
 
 	const handleExport = async type => {
+		if (type === 'file' && !isTypingFileName) {
+			// Demander le nom du fichier
+			setIsTypingFileName(true);
+			setFileNameInput(generateOutputFilename());
+			return;
+		}
+
 		setMessage('Generating output...');
 
 		// Get only file paths (not directories)
@@ -70,13 +81,26 @@ export default function LsInteractive({onBack}) {
 				setMessage('❌ Failed to copy to clipboard');
 			}
 		} else if (type === 'file') {
-			// TODO: Implement file save
-			setMessage('File save not implemented yet');
+			const filename = fileNameInput || generateOutputFilename();
+			try {
+				await fs.writeFile(filename, output, 'utf8');
+				setMessage(`✅ Saved to ${filename}`);
+				setIsTypingFileName(false);
+				setTimeout(() => onBack(), 2000);
+			} catch (error) {
+				setMessage(`❌ Failed to save: ${error.message}`);
+			}
 		}
 	};
 
 	useInput((input, key) => {
-		if (mode === 'output') {
+		// Gérer ESC pendant la saisie du nom de fichier
+		if (isTypingFileName && key.escape) {
+			setIsTypingFileName(false);
+			return;
+		}
+
+		if (mode === 'output' && !isTypingFileName) {
 			if (key.escape || input === 'q') {
 				setMode('select');
 				setMessage('');
@@ -98,6 +122,25 @@ export default function LsInteractive({onBack}) {
 		return (
 			<Box>
 				<Text color="yellow">Loading files...</Text>
+			</Box>
+		);
+	}
+
+	if (mode === 'output' && isTypingFileName) {
+		return (
+			<Box flexDirection="column">
+				<Text color="green" bold>
+					📄 Save to File
+				</Text>
+				<Text> </Text>
+				<Text>Enter filename (or press Enter for default):</Text>
+				<TextInput
+					value={fileNameInput}
+					onChange={setFileNameInput}
+					onSubmit={() => handleExport('file')}
+				/>
+				<Text> </Text>
+				<Text color="gray">Press ESC to cancel</Text>
 			</Box>
 		);
 	}

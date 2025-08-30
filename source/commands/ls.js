@@ -1,15 +1,15 @@
+import fs from 'fs/promises';
 import {Scanner} from '../core/scanner.js';
-import {generateOutput} from '../utils/output.js';
+import {generateOutput, generateOutputFilename} from '../utils/output.js';
 import {copyToClipboard} from '../utils/clipboard.js';
 
-export async function executeLsDirect() {
+export async function executeLsDirect(flags = {}) {
 	try {
 		console.log('Scanning files...');
 
-		// Scan with content
 		const scanner = new Scanner({
 			path: process.cwd(),
-			includeContent: true,
+			includeContent: flags.content !== false,
 			maxContentSize: 1000,
 		});
 
@@ -29,23 +29,44 @@ export async function executeLsDirect() {
 		};
 		collectFiles(items);
 
-		// Generate output with full tree by default
+		// Generate output
 		const output = await generateOutput({
 			selectedFiles,
-			includeContent: true,
-			includeTree: true,
-			allFiles: items, // Passer les items pour l'arbre avec marqueurs
+			includeContent: flags.content !== false,
+			includeTree: flags.tree !== false,
+			allFiles: flags.tree !== false ? items : null,
 		});
 
-		// Copy to clipboard
-		const success = await copyToClipboard(output);
+		// Handle output based on flags
+		let saved = false;
 
-		if (success) {
-			console.log(`✅ Copied to clipboard (${selectedFiles.length} files)`);
-		} else {
-			console.log('❌ Failed to copy to clipboard');
-			console.log('\nOutput:\n');
-			console.log(output);
+		// Save to file if --output specified
+		if (flags.output !== undefined) {
+			// If -o without value, generate filename
+			const filename = flags.output || generateOutputFilename();
+			await fs.writeFile(filename, output, 'utf8');
+			console.log(`✅ Saved to ${filename} (${selectedFiles.length} files)`);
+			saved = true;
+		}
+
+		// Copy to clipboard if --copy (default) or not explicitly disabled
+		if (flags.copy !== false && !saved) {
+			const success = await copyToClipboard(output);
+			if (success) {
+				console.log(`✅ Copied to clipboard (${selectedFiles.length} files)`);
+			} else {
+				console.log('❌ Failed to copy to clipboard');
+				console.log('\nOutput:\n');
+				console.log(output);
+			}
+		}
+
+		// If both --output and --copy, do both
+		if (flags.output !== undefined && flags.copy === true) {
+			const success = await copyToClipboard(output);
+			if (success) {
+				console.log(`✅ Also copied to clipboard`);
+			}
 		}
 	} catch (error) {
 		console.error('Error:', error.message);
