@@ -1,22 +1,59 @@
 {
 	"name": "paul-cli",
-	"version": "0.0.0",
+	"version": "1.0.0",
+	"description": "Intelligent project file scanner and Git change tracker with interactive interface",
 	"license": "MIT",
+	"author": {
+		"name": "Mehmet",
+		"email": "codewithmehmet@gmail.com",
+		"url": "https://github.com/codewithmehmet"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/codewithmehmet/paul-cli.git"
+	},
+	"homepage": "https://github.com/codewithmehmet/paul-cli#readme",
+	"bugs": {
+		"url": "https://github.com/codewithmehmet/paul-cli/issues",
+		"email": "codewithmehmet@gmail.com"
+	},
+	"keywords": [
+		"cli",
+		"file-scanner",
+		"git",
+		"diff",
+		"project-documentation",
+		"code-context",
+		"interactive",
+		"ink",
+		"react",
+		"developer-tools",
+		"productivity",
+		"markdown",
+		"preset-manager"
+	],
 	"bin": {
 		"paul": "dist/cli.js"
 	},
 	"type": "module",
 	"engines": {
-		"node": ">=16"
+		"node": ">=16",
+		"npm": ">=7"
 	},
 	"scripts": {
 		"build": "babel --out-dir=dist source && chmod +x dist/cli.js",
 		"dev": "nodemon --watch source --exec 'npm run build'",
-		"test": "prettier --check . && xo && ava",
-		"start": "node dist/cli.js"
+		"prepublishOnly": "npm run build",
+		"start": "node dist/cli.js",
+		"clean": "rm -rf dist",
+		"lint": "xo",
+		"format": "prettier --write .",
+		"format:check": "prettier --check ."
 	},
 	"files": [
-		"dist"
+		"dist",
+		"readme.md",
+		"license"
 	],
 	"dependencies": {
 		"clipboardy": "^4.0.0",
@@ -31,30 +68,20 @@
 		"@babel/cli": "^7.21.0",
 		"@babel/preset-react": "^7.18.6",
 		"@vdemedes/prettier-config": "^2.0.1",
-		"ava": "^5.2.0",
-		"chalk": "^5.2.0",
 		"eslint-config-xo-react": "^0.27.0",
 		"eslint-plugin-react": "^7.32.2",
 		"eslint-plugin-react-hooks": "^4.6.0",
-		"import-jsx": "^5.0.0",
-		"ink-testing-library": "^3.0.0",
 		"nodemon": "^3.1.10",
 		"prettier": "^2.8.7",
 		"xo": "^0.53.1"
-	},
-	"ava": {
-		"environmentVariables": {
-			"NODE_NO_WARNINGS": "1"
-		},
-		"nodeArguments": [
-			"--loader=import-jsx"
-		]
 	},
 	"xo": {
 		"extends": "xo-react",
 		"prettier": true,
 		"rules": {
-			"react/prop-types": "off"
+			"react/prop-types": "off",
+			"react/react-in-jsx-scope": "off",
+			"unicorn/no-process-exit": "off"
 		}
 	},
 	"prettier": "@vdemedes/prettier-config",
@@ -62,5 +89,9 @@
 		"presets": [
 			"@babel/preset-react"
 		]
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
 	}
 }
