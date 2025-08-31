@@ -32,13 +32,7 @@ A powerful CLI tool for intelligent project file scanning and Git change trackin
 ## Installation
 
 ```bash
-npm install -g paul-cli
-```
-
-Or with yarn:
-
-```bash
-yarn global add paul-cli
+npm install -g @codewithmehmet/paul-cli
 ```
 
 ## Usage
@@ -234,7 +228,7 @@ Generated: 2025-08-31
 
 ```bash
 # Clone repository
-git clone https://github.com/yourusername/paul-cli.git
+git clone https://github.com/codewithmehmet/paul-cli.git
 cd paul-cli
 
 # Install dependencies
@@ -266,10 +260,10 @@ MIT © Mehmet
 
 ## Author
 
-**Your Name**
+**Mehmet**
 
 - GitHub: [@codewithmehmet](https://github.com/codewithmehmet)
-- Email: codewithmehmet@gmail.Com
+- Email: codewithmehmet@gmail.com
 
 ## Acknowledgments
 
@@ -281,4 +275,4 @@ MIT © Mehmet
 
 If you find this tool helpful, please ⭐ star the repository!
 
-For issues and feature requests, please [create an issue](https://github.com/codewithmehmet@gmail.com/paul-cli/issues).
+For issues and feature requests, please [create an issue](https://github.com/codewithmehmet/paul-cli/issues).

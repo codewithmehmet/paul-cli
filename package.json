@@ -1,5 +1,5 @@
 {
-	"name": "paul-cli",
+	"name": "@codewithmehmet/paul-cli",
 	"version": "0.1.0",
 	"description": "Intelligent project file scanner and Git change tracker with interactive interface",
 	"license": "MIT",

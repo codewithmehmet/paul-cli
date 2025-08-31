@@ -1,4 +1,4 @@
-# Deployment Guide for paul-cli
+# Deployment Guide for @codewithmehmet/paul-cli
 
 ## Initial Setup
 
@@ -41,13 +41,13 @@ npm link
 
 # In another terminal/directory
 cd /tmp/test-project
-npm link paul-cli
+npm link @codewithmehmet/paul-cli
 paul --help
 paul ls
 paul diff --all
 
 # Unlink when done
-npm unlink paul-cli
+npm unlink @codewithmehmet/paul-cli
 ```
 
 ### 3. Dry Run (Always do this first!)
@@ -68,13 +68,46 @@ npm publish --dry-run
 - **MINOR** (1.0.0 → 1.1.0): New features, backward compatible
 - **MAJOR** (1.0.0 → 2.0.0): Breaking changes
 
+#### Version Strategy for 0.x.x (Pre-1.0)
+
+During 0.x.x development:
+
+- **0.x.0 → 0.x.1** (patch): Bug fixes only
+- **0.x.x → 0.y.0** (minor): New features OR breaking changes
+- The minor version acts as the "major" version during pre-1.0
+
+```bash
+# First publish
+npm publish --access public  # Publishes 0.1.0
+
+# After bug fixes
+npm version patch  # → 0.1.1
+npm publish
+
+# After adding features or breaking changes
+npm version minor  # → 0.2.0
+npm publish
+
+# When stable and confident
+npm version major  # → 1.0.0
+npm publish
+```
+
+**When to Go 1.0.0:**
+
+- Command structure is stable
+- You've fixed known bugs
+- You're confident in backward compatibility
+- You've had some user feedback
+- The API won't change significantly
+
 #### Update Version
 
 ```bash
 # Choose one:
 npm version patch    # Bug fixes
-npm version minor    # New features
-npm version major    # Breaking changes
+npm version minor    # New features (or breaking changes in 0.x.x)
+npm version major    # Breaking changes (or 1.0.0 release)
 
 # With commit message
 npm version patch -m "Release v%s - Fix file counting bug"
@@ -88,7 +121,7 @@ npm version patch -m "Release v%s - Fix file counting bug"
 # After version update
 git push origin main
 git push --tags
-npm publish
+npm publish --access public  # For scoped packages
 ```
 
 #### Automated (Recommended)
@@ -97,9 +130,9 @@ Add to package.json:
 
 ```json
 "scripts": {
-  "release:patch": "npm version patch && git push && git push --tags && npm publish",
-  "release:minor": "npm version minor && git push && git push --tags && npm publish",
-  "release:major": "npm version major && git push && git push --tags && npm publish"
+  "release:patch": "npm version patch && git push && git push --tags && npm publish --access public",
+  "release:minor": "npm version minor && git push && git push --tags && npm publish --access public",
+  "release:major": "npm version major && git push && git push --tags && npm publish --access public"
 }
 ```
 
@@ -117,14 +150,14 @@ npm run release:major
 
 ```bash
 # Check published package
-npm view paul-cli
+npm view @codewithmehmet/paul-cli
 
 # Test installation
-npm install -g paul-cli@latest
+npm install -g @codewithmehmet/paul-cli@latest
 paul --version
 
 # View all versions
-npm view paul-cli versions
+npm view @codewithmehmet/paul-cli versions
 ```
 
 ## Common Scenarios
@@ -136,23 +169,23 @@ npm view paul-cli versions
 npm version 2.0.0-beta.1
 
 # Publish with beta tag
-npm publish --tag beta
+npm publish --tag beta --access public
 
 # Users install with:
-# npm install -g paul-cli@beta
+# npm install -g @codewithmehmet/paul-cli@beta
 
 # Promote to latest when ready
-npm dist-tag add paul-cli@2.0.0 latest
+npm dist-tag add @codewithmehmet/paul-cli@2.0.0 latest
 ```
 
 ### Fixing a Bad Release
 
 ```bash
 # Mark version as deprecated
-npm deprecate paul-cli@1.0.1 "Critical bug, please update to 1.0.2"
+npm deprecate @codewithmehmet/paul-cli@1.0.1 "Critical bug, please update to 1.0.2"
 
 # If within 72 hours (use sparingly!)
-npm unpublish paul-cli@1.0.1
+npm unpublish @codewithmehmet/paul-cli@1.0.1
 ```
 
 ### Debugging Publication Issues
@@ -192,10 +225,10 @@ npm publish --dry-run
 # 4. Update version and publish
 npm version patch -m "Release v%s - Fix diff output formatting"
 git push && git push --tags
-npm publish
+npm publish --access public
 
 # 5. Verify
-npm view paul-cli
+npm view @codewithmehmet/paul-cli
 ```
 
 ## Important Files
@@ -229,6 +262,7 @@ npm view paul-cli
 - Not logged in: `npm login`
 - No publish rights: check package ownership
 - 2FA required: `npm publish --otp=123456`
+- Name already taken: use namespace (@username/package)
 
 ### "E404 Not Found"
 
@@ -248,7 +282,7 @@ npm run build
 
 ```bash
 # Download statistics
-npm view paul-cli
+npm view @codewithmehmet/paul-cli
 
 # Check dependencies
 npm ls
@@ -275,11 +309,11 @@ npm run format        # Format code
 
 # Release
 npm version patch     # Bump version
-npm publish          # Publish to npm
+npm publish --access public  # Publish to npm
 npm deprecate        # Mark as deprecated
 
 # Info
-npm view paul-cli    # Package info
+npm view @codewithmehmet/paul-cli    # Package info
 npm whoami           # Current user
 npm ls               # Dependencies
 ```
@@ -314,6 +348,7 @@ Copy this for each release:
 6. **Check file size**: Large packages slow installation
 7. **Maintain backward compatibility**: Unless major version
 8. **Use beta for experiments**: `npm publish --tag beta`
+9. **Scoped packages need**: `--access public` on first publish
 
 ---
 
