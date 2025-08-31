@@ -5,7 +5,6 @@ import TextInput from 'ink-text-input';
 import {Scanner} from '../core/scanner.js';
 import {generateOutput, generateOutputFilename} from '../utils/output.js';
 import {copyToClipboard} from '../utils/clipboard.js';
-import {formatSize} from '../utils/output.js';
 import FileSelector from './FileSelector.js';
 import PresetManager from './PresetManager.js';
 import fs from 'fs/promises';

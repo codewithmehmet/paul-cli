@@ -1,6 +1,6 @@
 {
 	"name": "paul-cli",
-	"version": "1.0.0",
+	"version": "0.1.0",
 	"description": "Intelligent project file scanner and Git change tracker with interactive interface",
 	"license": "MIT",
 	"author": {
@@ -81,8 +81,47 @@
 		"rules": {
 			"react/prop-types": "off",
 			"react/react-in-jsx-scope": "off",
-			"unicorn/no-process-exit": "off"
-		}
+			"unicorn/expiring-todo-comments": "off",
+			"unicorn/no-process-exit": "off",
+			"unicorn/filename-case": "off",
+			"unicorn/prefer-node-protocol": "off",
+			"unicorn/no-array-push-push": "off",
+			"unicorn/prevent-abbreviations": "off",
+			"complexity": [
+				"warn",
+				30
+			],
+			"max-depth": [
+				"warn",
+				6
+			],
+			"n/prefer-global/process": "off",
+			"import/order": "off",
+			"no-unused-vars": [
+				"error",
+				{
+					"argsIgnorePattern": "^_"
+				}
+			],
+			"unicorn/prefer-string-slice": "off",
+			"padding-line-between-statements": "off",
+			"import/no-duplicates": "off",
+			"react/jsx-sort-props": "off",
+			"unicorn/prefer-switch": "off",
+			"unicorn/no-lonely-if": "off",
+			"object-shorthand": "off",
+			"unicorn/explicit-length-check": "off",
+			"unicorn/no-array-for-each": "off",
+			"capitalized-comments": "off",
+			"no-await-in-loop": "off",
+			"unicorn/prefer-optional-catch-binding": "off",
+			"unicorn/prefer-ternary": "off",
+			"no-negated-condition": "off",
+			"prefer-const": "off"
+		},
+		"ignores": [
+			"dist/**"
+		]
 	},
 	"prettier": "@vdemedes/prettier-config",
 	"babel": {

@@ -150,7 +150,9 @@ export default function PresetManager({selectedFiles, onApply, onBack}) {
 			{presets.length === 0 && selectedFiles.size === 0 ? (
 				<>
 					<Text color="gray">No presets saved yet.</Text>
-					<Text color="gray">Select files first, then press 'p' to save.</Text>
+					<Text color="gray">
+						Select files first, then press &apos;p&apos; to save.
+					</Text>
 				</>
 			) : (
 				<>

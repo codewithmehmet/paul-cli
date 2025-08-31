@@ -198,11 +198,12 @@ export default function FileSelector({
 					const isExpanded = expandedDirs.has(item.path);
 
 					// Calculer les lignes
-					const lines = item.lines
-						? item.lines
-						: item.type === 'file' && item.size
-						? Math.max(1, Math.round(item.size / 40))
-						: 0;
+					const lines =
+						item.lines ||
+						(item.type === 'file' &&
+							item.size &&
+							Math.max(1, Math.round(item.size / 40))) ||
+						0;
 
 					return (
 						<Box key={item.path}>

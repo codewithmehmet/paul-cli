@@ -26,9 +26,8 @@ export class Scanner {
 			const stats = await fs.promises.stat(this.context.rootPath);
 			if (stats.isDirectory()) {
 				return this.scanDirectory(this.context.rootPath, 0);
-			} else {
-				return [this.getFileInfo(this.context.rootPath, 0)];
 			}
+			return [this.getFileInfo(this.context.rootPath, 0)];
 		} catch (error) {
 			throw new Error(`Failed to scan path: ${this.context.rootPath}`);
 		}
@@ -56,7 +55,7 @@ export class Scanner {
 
 			for (const file of files) {
 				const fullPath = path.join(dirPath, file);
-				const relativePath = path.relative(this.context.rootPath, fullPath);
+				// const relativePath = path.relative(this.context.rootPath, fullPath);
 
 				// Vérifier d'abord avec shouldIgnoreFile (IGNORED_PATTERNS)
 				if (shouldIgnoreFile(file)) {

@@ -1,6 +1,5 @@
 import React, {useState, useEffect, useCallback} from 'react';
-import {Box, Text} from 'ink';
-import {useInput} from 'ink';
+import {Box, Text, useInput} from 'ink';
 import TextInput from 'ink-text-input';
 import {execSync} from 'child_process';
 import {
@@ -16,6 +15,10 @@ import {
 import {generateOutputFilename} from '../utils/output.js';
 import {copyToClipboard} from '../utils/clipboard.js';
 import fs from 'fs/promises';
+import {
+	generateDiffHeader,
+	generateSingleChangeWithDiff,
+} from '../utils/diffOutput.js';
 
 export default function DiffInteractive({onBack}) {
 	const [mode, setMode] = useState('choose'); // 'choose', 'commit-input', 'select', 'export'
@@ -71,8 +74,7 @@ export default function DiffInteractive({onBack}) {
 		try {
 			const gitChanges = getGitStatus();
 			setChanges(gitChanges);
-			const allPaths = gitChanges.map(c => `${c.file}:${c.type}`);
-			setSelectedChanges(new Set(allPaths));
+			setSelectedChanges(new Set());
 		} catch (error) {
 			setMessage(`Error: ${error.message}`);
 		}
@@ -111,10 +113,7 @@ export default function DiffInteractive({onBack}) {
 				setCommitInfo({mode: 'single', commit, message: msg});
 			}
 
-			const allPaths = changes.map(
-				c => `${c.file}:${c.type}:${c.commitHash || 'current'}`,
-			);
-			setSelectedChanges(new Set(allPaths));
+			setSelectedChanges(new Set());
 		} catch (error) {
 			setMessage(`Error: ${error.message}`);
 			setMode('choose');
@@ -197,20 +196,7 @@ export default function DiffInteractive({onBack}) {
 		setMessage('Generating output...');
 
 		const {branch} = getGitInfo();
-		const output = [];
-		output.push('# Git Changes');
-		output.push('');
-		output.push('## 📊 Information');
-		output.push(`- 🌿 Branch: ${branch}`);
-
-		if (commitInfo) {
-			if (commitInfo.mode === 'since') {
-				output.push(`- 📝 Since commit: ${commitInfo.commit}`);
-			} else {
-				output.push(`- 📝 Commit: ${commitInfo.commit}`);
-			}
-		}
-		output.push('');
+		const output = generateDiffHeader(branch, commitInfo);
 
 		if (commitInfo?.mode === 'since') {
 			const changesByCommit = {};
@@ -235,19 +221,11 @@ export default function DiffInteractive({onBack}) {
 				output.push('');
 
 				changes.forEach(change => {
-					output.push(
-						`### ${formatGitStatus(change.status)} \`${change.file}\``,
-					);
 					const diff =
 						commit === 'current'
 							? getGitDiff(change.file, change.type === 'staged')
 							: getGitCommitDiff(change.file, commit);
-					if (diff && diff.trim()) {
-						output.push('```diff');
-						output.push(diff.trim());
-						output.push('```');
-						output.push('');
-					}
+					output.push(...generateSingleChangeWithDiff(change, diff));
 				});
 			});
 		} else {
@@ -270,34 +248,18 @@ export default function DiffInteractive({onBack}) {
 					commitInfo ? '## 📦 Commit Changes' : '## 📦 Staged Changes',
 				);
 				for (const change of selectedStaged) {
-					output.push(
-						`### ${formatGitStatus(change.status)} \`${change.file}\``,
-					);
 					const diff = commitInfo
 						? getGitCommitDiff(change.file, commitInfo.commit)
 						: getGitDiff(change.file, true);
-					if (diff && diff.trim()) {
-						output.push('```diff');
-						output.push(diff.trim());
-						output.push('```');
-						output.push('');
-					}
+					output.push(...generateSingleChangeWithDiff(change, diff));
 				}
 			}
 
 			if (selectedUnstaged.length > 0) {
 				output.push('## 💻 Unstaged Changes');
 				for (const change of selectedUnstaged) {
-					output.push(
-						`### ${formatGitStatus(change.status)} \`${change.file}\``,
-					);
 					const diff = getGitDiff(change.file, false);
-					if (diff && diff.trim()) {
-						output.push('```diff');
-						output.push(diff.trim());
-						output.push('```');
-						output.push('');
-					}
+					output.push(...generateSingleChangeWithDiff(change, diff));
 				}
 			}
 		}
@@ -358,17 +320,15 @@ export default function DiffInteractive({onBack}) {
 				} else if (input === '/') {
 					setShowCommitList(false);
 				}
-			} else {
-				if (key.escape) {
-					if (commitHash) {
-						setShowCommitList(true);
-						setCommitHash('');
-					} else {
-						setMode('choose');
-					}
-				} else if (key.tab) {
+			} else if (key.escape) {
+				if (commitHash) {
 					setShowCommitList(true);
+					setCommitHash('');
+				} else {
+					setMode('choose');
 				}
+			} else if (key.tab) {
+				setShowCommitList(true);
 			}
 		} else if (mode === 'select') {
 			if (key.escape || input === 'q') {
@@ -571,6 +531,13 @@ export default function DiffInteractive({onBack}) {
 		);
 	}
 
+	const visibleSelectedCount = filteredChanges.filter(change => {
+		const key = `${change.file}:${change.type}:${
+			change.commitHash || 'current'
+		}`;
+		return selectedChanges.has(key);
+	}).length;
+
 	return (
 		<Box flexDirection="column">
 			<Box flexDirection="row">
@@ -585,9 +552,9 @@ export default function DiffInteractive({onBack}) {
 										commitInfo.count
 								  } commits + current)`
 								: `Commit ${commitInfo.commit.substring(0, 7)}`
-							: `${selectedChanges.size} selected | 
-							${showStaged ? 'Staged ✓' : 'Staged ✗'} | 
-							${showUnstaged ? 'Unstaged ✓' : 'Unstaged ✗'}`}
+							: `${visibleSelectedCount} selected | ${
+									showStaged ? 'Staged ✓' : 'Staged ✗'
+							  } | ${showUnstaged ? 'Unstaged ✓' : 'Unstaged ✗'}`}
 					</Text>
 				</Box>
 			</Box>

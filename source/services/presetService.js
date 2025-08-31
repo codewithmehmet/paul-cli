@@ -13,7 +13,7 @@ export class PresetService {
 
 	async loadPresets() {
 		try {
-			const content = await fs.readFile(this.presetsFile, 'utf-8');
+			const content = await fs.readFile(this.presetsFile, 'utf8');
 			return JSON.parse(content);
 		} catch {
 			return [];
@@ -25,7 +25,7 @@ export class PresetService {
 		const presets = await this.loadPresets();
 
 		// Convertir en chemins relatifs pour la portabilité
-		const relativePaths = Array.from(selectedFiles).map(filePath => {
+		const relativePaths = [...selectedFiles].map(filePath => {
 			return path.isAbsolute(filePath)
 				? path.relative(process.cwd(), filePath)
 				: filePath;

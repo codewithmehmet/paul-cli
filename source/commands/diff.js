@@ -3,15 +3,19 @@ import {
 	getGitStatus,
 	getGitDiff,
 	getGitInfo,
-	formatGitStatus,
 	getGitCommitChanges,
 	getGitCommitDiff,
 	getCommitsSince,
 	getCommitMessage,
-	getAllChangesSince,
 } from '../core/git.js';
 import {copyToClipboard} from '../utils/clipboard.js';
 import {generateOutputFilename} from '../utils/output.js';
+import {
+	generateDiffHeader,
+	generateSingleChangeWithDiff,
+	generateCommitChange,
+	generateCurrentChange,
+} from '../utils/diffOutput.js';
 
 export async function executeDiffDirect(flags = {}) {
 	try {
@@ -21,15 +25,10 @@ export async function executeDiffDirect(flags = {}) {
 		const {branch} = getGitInfo();
 
 		let output = [];
-		output.push('# Git Changes');
-		output.push('');
-		output.push('## 📊 Information');
-		output.push(`- 🌿 Branch: ${branch}`);
 
 		// Mode --since : tous les changements depuis un commit
 		if (commit && flags.since) {
-			output.push(`- 📝 Since commit: ${commit}`);
-			output.push('');
+			output.push(...generateDiffHeader(branch, {mode: 'since', commit}));
 
 			console.log(`Getting all changes since ${commit}...`);
 
@@ -50,16 +49,7 @@ export async function executeDiffDirect(flags = {}) {
 					);
 
 					for (const change of commitChanges) {
-						output.push(
-							`#### ${formatGitStatus(change.status)} \`${change.file}\``,
-						);
-						const diff = getGitCommitDiff(change.file, commitHash);
-						if (diff && diff.trim()) {
-							output.push('```diff');
-							output.push(diff.trim());
-							output.push('```');
-							output.push('');
-						}
+						output.push(...generateCommitChange(change, commitHash));
 					}
 				}
 			}
@@ -80,32 +70,14 @@ export async function executeDiffDirect(flags = {}) {
 				if (staged.length > 0) {
 					output.push('### Staged');
 					for (const change of staged) {
-						output.push(
-							`#### ${formatGitStatus(change.status)} \`${change.file}\``,
-						);
-						const diff = getGitDiff(change.file, true);
-						if (diff && diff.trim()) {
-							output.push('```diff');
-							output.push(diff.trim());
-							output.push('```');
-							output.push('');
-						}
+						output.push(...generateCurrentChange(change, true));
 					}
 				}
 
 				if (unstaged.length > 0) {
 					output.push('### Unstaged');
 					for (const change of unstaged) {
-						output.push(
-							`#### ${formatGitStatus(change.status)} \`${change.file}\``,
-						);
-						const diff = getGitDiff(change.file, false);
-						if (diff && diff.trim()) {
-							output.push('```diff');
-							output.push(diff.trim());
-							output.push('```');
-							output.push('');
-						}
+						output.push(...generateCurrentChange(change, false));
 					}
 				}
 			}
@@ -117,25 +89,18 @@ export async function executeDiffDirect(flags = {}) {
 				process.exit(0);
 			}
 
-			output.push(`- 📝 Commit: ${commit}`);
-			output.push('');
+			output.push(...generateDiffHeader(branch, {mode: 'single', commit}));
 
 			console.log(`Analyzing commit ${commit}...`);
 
 			output.push('## 📦 Commit Changes');
 			for (const change of changes) {
-				output.push(`### ${formatGitStatus(change.status)} \`${change.file}\``);
 				const diff = getGitCommitDiff(change.file, commit);
-				if (diff && diff.trim()) {
-					output.push('```diff');
-					output.push(diff.trim());
-					output.push('```');
-					output.push('');
-				}
+				output.push(...generateSingleChangeWithDiff(change, diff));
 			}
 		} else {
 			// Mode normal : changements actuels
-			output.push('');
+			output.push(...generateDiffHeader(branch));
 
 			const changes = getGitStatus();
 			if (changes.length === 0) {
@@ -174,61 +139,29 @@ export async function executeDiffDirect(flags = {}) {
 				if (staged.length > 0) {
 					output.push('## 📦 Staged Changes');
 					for (const change of staged) {
-						output.push(
-							`### ${formatGitStatus(change.status)} \`${change.file}\``,
-						);
 						const diff = getGitDiff(change.file, true);
-						if (diff && diff.trim()) {
-							output.push('```diff');
-							output.push(diff.trim());
-							output.push('```');
-							output.push('');
-						}
+						output.push(...generateSingleChangeWithDiff(change, diff));
 					}
 				}
 
 				if (unstaged.length > 0) {
 					output.push('## 💻 Unstaged Changes');
 					for (const change of unstaged) {
-						output.push(
-							`### ${formatGitStatus(change.status)} \`${change.file}\``,
-						);
 						const diff = getGitDiff(change.file, false);
-						if (diff && diff.trim()) {
-							output.push('```diff');
-							output.push(diff.trim());
-							output.push('```');
-							output.push('');
-						}
+						output.push(...generateSingleChangeWithDiff(change, diff));
 					}
 				}
 			} else if (flags.unstaged) {
 				output.push('## 💻 Unstaged Changes');
 				for (const change of filteredChanges) {
-					output.push(
-						`### ${formatGitStatus(change.status)} \`${change.file}\``,
-					);
 					const diff = getGitDiff(change.file, false);
-					if (diff && diff.trim()) {
-						output.push('```diff');
-						output.push(diff.trim());
-						output.push('```');
-						output.push('');
-					}
+					output.push(...generateSingleChangeWithDiff(change, diff));
 				}
 			} else {
 				output.push('## 📦 Staged Changes');
 				for (const change of filteredChanges) {
-					output.push(
-						`### ${formatGitStatus(change.status)} \`${change.file}\``,
-					);
 					const diff = getGitDiff(change.file, true);
-					if (diff && diff.trim()) {
-						output.push('```diff');
-						output.push(diff.trim());
-						output.push('```');
-						output.push('');
-					}
+					output.push(...generateSingleChangeWithDiff(change, diff));
 				}
 			}
 		}
@@ -241,12 +174,33 @@ export async function executeDiffDirect(flags = {}) {
 		if (flags.output !== undefined) {
 			const filename = flags.output || generateOutputFilename('diff');
 			await fs.writeFile(filename, content, 'utf8');
-			const changeCount =
-				commit && flags.since
-					? `multiple commits + local changes`
-					: commit
-					? `commit ${commit.substring(0, 7)}`
-					: `${getGitStatus().length} changes`;
+
+			let changeCount;
+			if (commit && flags.since) {
+				changeCount = `multiple commits + local changes`;
+			} else if (commit) {
+				changeCount = `commit ${commit.substring(0, 7)}`;
+			} else {
+				// Compter selon ce qui a été exporté
+				const allChanges = getGitStatus();
+				let exportedCount = 0;
+
+				if (flags.all) {
+					exportedCount = allChanges.length;
+				} else if (flags.unstaged) {
+					exportedCount = allChanges.filter(
+						c => c.type === 'unstaged' || c.type === 'both',
+					).length;
+				} else {
+					// Par défaut ou --staged
+					exportedCount = allChanges.filter(
+						c => c.type === 'staged' || c.type === 'both',
+					).length;
+				}
+				changeCount = `${exportedCount} change${
+					exportedCount !== 1 ? 's' : ''
+				}`;
+			}
 			console.log(`✅ Saved to ${filename} (${changeCount})`);
 			saved = true;
 		}
@@ -254,12 +208,33 @@ export async function executeDiffDirect(flags = {}) {
 		if (flags.copy !== false && !saved) {
 			const success = await copyToClipboard(content);
 			if (success) {
-				const changeCount =
-					commit && flags.since
-						? `changes since ${commit.substring(0, 7)}`
-						: commit
-						? `commit ${commit.substring(0, 7)}`
-						: `${getGitStatus().length} changes`;
+				// Compter les changements réellement exportés
+				let changeCount;
+				if (commit && flags.since) {
+					changeCount = `changes since ${commit.substring(0, 7)}`;
+				} else if (commit) {
+					changeCount = `commit ${commit.substring(0, 7)}`;
+				} else {
+					// Compter selon ce qui a été exporté
+					const allChanges = getGitStatus();
+					let exportedCount = 0;
+
+					if (flags.all) {
+						exportedCount = allChanges.length;
+					} else if (flags.unstaged) {
+						exportedCount = allChanges.filter(
+							c => c.type === 'unstaged' || c.type === 'both',
+						).length;
+					} else {
+						// Par défaut ou --staged : seulement les staged
+						exportedCount = allChanges.filter(
+							c => c.type === 'staged' || c.type === 'both',
+						).length;
+					}
+					changeCount = `${exportedCount} change${
+						exportedCount !== 1 ? 's' : ''
+					}`;
+				}
 				console.log(`✅ Copied to clipboard (${changeCount})`);
 			} else {
 				console.log('❌ Failed to copy to clipboard');

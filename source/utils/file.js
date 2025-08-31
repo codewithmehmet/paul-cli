@@ -79,11 +79,11 @@ export async function getDirectoryStats(dirPath) {
 					totalSize += subStats.size;
 					fileCount += subStats.count;
 				}
-			} catch (e) {
+			} catch {
 				// Ignore permission errors
 			}
 		}
-	} catch (e) {
+	} catch {
 		// Ignore permission errors
 	}
 

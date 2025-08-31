@@ -1,6 +1,5 @@
 import path from 'path';
-import fs from 'fs';
-import {getFileContent, getFileExtension} from './file.js';
+import {getFileContent} from './file.js';
 import {Scanner} from '../core/scanner.js';
 import {LANGUAGE_MAP} from '../core/patterns.js';
 
@@ -9,7 +8,7 @@ export function formatSize(bytes) {
 	const units = ['B', 'KB', 'MB', 'GB'];
 	const k = 1024;
 	const i = Math.floor(Math.log(bytes) / Math.log(k));
-	return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 1)}${units[i]}`;
+	return `${(bytes / k ** i).toFixed(i === 0 ? 0 : 1)}${units[i]}`;
 }
 
 export function formatDate(date = new Date()) {
